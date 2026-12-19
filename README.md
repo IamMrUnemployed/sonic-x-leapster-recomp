@@ -1,3 +1,5 @@
+![Sonic X v2 launcher banner](Sonic-X-Full-Header.png)
+
 # Sonic X (Leapster) | Native PC Port v2.0
 
 **[Download v2.0.0 for Windows x64](https://github.com/IamMrUnemployed/sonic-x-leapster-recomp/releases/latest)**
