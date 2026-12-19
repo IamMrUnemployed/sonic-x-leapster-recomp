@@ -1,12 +1,15 @@
-# Sonic X (Leapster) | RecompStore Edition
+# Sonic X (Leapster) | Native PC Port v2.0
 
-An unofficial, free Windows x64 fan port by MrUnemployed. It uses statically recompiled ARCompact code and runs without a separate emulator.
+**[Download v2.0.0 for Windows x64](https://github.com/IamMrUnemployed/sonic-x-leapster-recomp/releases/latest)**
 
-This edition requires the original game files from your own compatible copy.
+An unofficial, free native Windows x64 fan port of Sonic X for LeapFrog Leapster by MrUnemployed. Not affiliated with SEGA, LeapFrog or Torus Games.
 
-## Setup
+New in v2.0: A dedicated launcher with one-time game import, selectable installation folder, optional desktop and Start Menu shortcuts, configurable resolution and frame-rate cap, live FPS display, and sharp 3x–16x upscaling. The Windows runtime dependencies have been rebuilt to address the missing-DLL reports; MSYS2 is no longer required. F10 toggles display mode, F11 fullscreen, and F12 cycles upscaling.
 
-1. Extract the Windows ZIP to a folder.
-2. Place your USA cartridge dump beside SonicX.exe and name it `Sonic X (USA).bin`.
-3. Create a `data` folder next to SonicX.exe. Put the matching Leapster firmware at `data/bios.bin` and the matching calibration EEPROM image at `data/nvram.bin`.
-4. Run `SonicX.exe`.
+A widescreen presentation with ambient side panels preserves the original gameplay aspect ratio rather than stretching the image. Play the 2D stages and stylus minigames with keyboard and mouse.
+
+Setup: Extract the v2 ZIP, open Sonic-X.exe, select your own compatible USA cartridge .bin and install once. Then launch directly using Play. Windows 10/11 x64.
+
+Controls: Arrow keys to move, Z or Space to jump; mouse acts as stylus. Progress saves automatically. Original game developed by Torus Games and published by LeapFrog Enterprises under license from SEGA.
+
+If you enjoy these ports, please show some love with a like, follow or comment! Your feedback helps me improve them and motivates me to work on more projects.
