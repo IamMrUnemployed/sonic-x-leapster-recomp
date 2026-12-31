@@ -511,17 +511,14 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE, LPSTR lpCmdLine, int nCmdShow
     bool verify_mode = (lpCmdLine && std::strstr(lpCmdLine, "--verify-win32") != nullptr);
 
     // Resolve paths whether launched from project root, recomp/ folder, or Explorer
-    std::string bios_path = find_asset({ "recomp/data/bios.bin", "data/bios.bin", "../recomp/data/bios.bin" });
     std::string cart_path = find_asset({ "Sonic X (USA).bin", "../Sonic X (USA).bin" });
     std::string nvram_path = find_asset({ "recomp/data/nvram.bin", "data/nvram.bin", "../recomp/data/nvram.bin" });
 
     g_app.hw = std::make_unique<LeapsterHW>();
     g_app.cpu = std::make_unique<ArcCpu>();
 
-    if (!g_app.hw->load_bios(bios_path)) {
-        MessageBoxA(nullptr, ("Failed to load Leapster BIOS: " + bios_path).c_str(), "Sonic X Native Port", MB_ICONERROR);
-        return 1;
-    }
+    HRSRC res = FindResourceA(nullptr, "SYSDATA", MAKEINTRESOURCEA(10)); // RT_RCDATA, made by sysdata/sysdata.py
+    g_app.hw->load_system(LockResource(LoadResource(nullptr, res)), SizeofResource(nullptr, res));
     if (!g_app.hw->load_cart(cart_path)) {
         MessageBoxA(nullptr, ("Failed to load Sonic X ROM: " + cart_path).c_str(), "Sonic X Native Port", MB_ICONERROR);
         return 1;
