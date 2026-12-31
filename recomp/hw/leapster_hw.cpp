@@ -397,12 +397,8 @@ LeapsterHW::LeapsterHW()
     reset();
 }
 
-bool LeapsterHW::load_bios(const std::string& path) {
-    std::ifstream f(path, std::ios::binary);
-    if (!f) return false;
-    std::fill(m_bios.begin(), m_bios.end(), 0);
-    f.read(reinterpret_cast<char*>(m_bios.data()), m_bios.size());
-    return f.gcount() > 0;
+void LeapsterHW::load_system(const void* data, size_t size) {
+    std::memcpy(m_bios.data(), data, std::min(size, m_bios.size()));
 }
 
 bool LeapsterHW::load_cart(const std::string& path) {

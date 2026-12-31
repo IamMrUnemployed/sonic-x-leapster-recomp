@@ -80,7 +80,7 @@ public:
     LeapsterHW();
     ~LeapsterHW() = default;
 
-    bool load_bios(const std::string& path);
+    void load_system(const void* data, size_t size);
     bool load_cart(const std::string& path);
     bool load_nvram(const std::string& path);
     bool save_nvram(const std::string& path) const;
