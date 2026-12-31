@@ -1,16 +1,28 @@
-# Sonic X (Leapster) - v2.0 source review
+# Building Sonic X (Leapster) from source
 
-Original Windows port work by MrUnemployed. This is a source-review snapshot of the v2 launcher and native host-side runtime, recovered from the original development folders, not a complete independently reproducible release.
+You need Windows 10/11, g++ (MinGW-w64, tested with 16.2) in PATH, and your own dumps of:
 
-- launcher.cs: shared Windows Forms launcher, v2.0.
-- v2build.ps1: historical launcher compilation recipe, with its original resource references.
-- Leapster.txt: file validation manifest (names and SHA-256 checksums only).
-- arc_cpu.h/.cpp, leapster_hw.h/.cpp: native host-side CPU helpers and hardware support.
-- main_win32.cpp, live.hpp, pixel3.hpp: v2 Windows frontend and display/upscale support.
-- arc_decoder.h/.cpp, discover_code.cpp, arc_codegen.cpp: original code-discovery and code-generation tools, including the BSD-licensed MAME-derived ARCompact decoder. See BSD-3-Clause.txt.
+- the cartridge, `Sonic X (USA).bin`
+- the Leapster system ROM, 155-10072-a
 
-Original cartridge contents, firmware, game artwork, saved progress, translated game/firmware code, generated object code, resource archives, and executables are not provided in this directory. No original game content is supplied by this source export.
+```powershell
+powershell -ExecutionPolicy Bypass -File build.ps1 -Rom "Sonic X (USA).bin" -Bios bios.bin
+```
 
-Historical layout: the launcher was in the project root, platform code in recomp/runtime and recomp/hw, decoder in recomp/decoder, discovery in recomp/cfg, generation in recomp/codegen, and the final Windows frontend in Graphics/Leapster (with display headers in Graphics).
+The result is `build\Sonic-X.exe`. The script checks both dumps against `launcher/Leapster.txt` first.
 
-Important: the old release's launcher build recipe references a support archive that contains firmware. It is intentionally absent from this source export. A cartridge-only import in the current release does not establish that the existing installer is free of original firmware. A separately audited release that relies on user-supplied legitimate inputs and no bundled proprietary content is required before claiming full compliance. No new license grant is made by publishing the review snapshot; existing third-party notices remain.
+What it does:
+
+1. `recomp/codegen` and `recomp/decoder` translate the ARCompact machine code of the cartridge and the system ROM to C++.
+2. That code is compiled with `recomp/runtime` (CPU state), `recomp/hw` (Leapster hardware) and `windows` (window, input, sound).
+3. `launcher` packs the result into one exe.
+
+`recomp/cfg` is a development tool that checks the code discovery against a trace. The build does not use it.
+
+## What is not here
+
+No cartridge or system ROM data and no translated game code: the build makes that from your dumps. `launcher/nvram.bin` only holds default settings.
+
+## License
+
+The port is under the MIT License (`LICENSE`). The decoder, the CPU runtime and the Leapster hardware code are based on MAME, under the BSD 3-Clause License (`BSD-3-Clause.txt`). The artwork in the banners and the icon, and the game itself, belong to their owners and are not covered by either license.

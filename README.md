@@ -15,3 +15,7 @@ Setup: Extract the v2 ZIP, open Sonic-X.exe, select your own compatible USA cart
 Controls: Arrow keys to move, Z or Space to jump; mouse acts as stylus. Progress saves automatically. Original game developed by Torus Games and published by LeapFrog Enterprises under license from SEGA.
 
 If you enjoy these ports, please show some love with a like, follow or comment! Your feedback helps me improve them and motivates me to work on more projects.
+
+## Source and license
+
+The full source is in this repository. [SOURCE-NOTES.md](SOURCE-NOTES.md) shows how to build it from your own game files. The port is under the MIT License.
