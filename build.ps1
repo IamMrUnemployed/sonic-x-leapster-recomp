@@ -39,6 +39,7 @@ Add-Type -AssemblyName System.IO.Compression,System.IO.Compression.FileSystem
 function Pack($zip,$files){ Remove-Item $zip -ErrorAction Ignore; $z=[IO.Compression.ZipFile]::Open("$PSScriptRoot\$zip",'Create')
   foreach($n in $files.Keys){ $null=[IO.Compression.ZipFileExtensions]::CreateEntryFromFile($z,$files[$n],$n) }; $z.Dispose() }
 Pack 'build\runtime.zip' @{'SonicX.exe'="$PSScriptRoot\build\SonicX.exe"}
-Pack 'build\support.zip' @{'data/bios.bin'=$Bios;'data/nvram.bin'="$PSScriptRoot\launcher\nvram.bin"}
+Pack 'build\support.zip' @{'data/nvram.bin'="$PSScriptRoot\launcher\nvram.bin"}
 Run "$env:windir\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /warn:0 /platform:x64 /target:winexe /define:LEAPSTER /r:Microsoft.CSharp.dll /r:System.IO.Compression.dll /r:System.IO.Compression.FileSystem.dll /win32icon:launcher\icon.ico "/resource:launcher\banners.png,banner" "/resource:build\runtime.zip,runtime" "/resource:build\support.zip,support" "/resource:launcher\Leapster.txt,list" /out:build\Sonic-X.exe launcher\launcher.cs
-"Done: $PSScriptRoot\build\Sonic-X.exe"
+Pack 'build\Sonic-X-Launcher-v2.1-Windows-x64.zip' ([ordered]@{'Sonic-X.exe'="$PSScriptRoot\build\Sonic-X.exe";'recomplauncher.json'="$PSScriptRoot\recomplauncher.json";'LICENSE'="$PSScriptRoot\LICENSE";'BSD-3-Clause.txt'="$PSScriptRoot\BSD-3-Clause.txt"})
+"Done: $PSScriptRoot\build\Sonic-X-Launcher-v2.1-Windows-x64.zip"

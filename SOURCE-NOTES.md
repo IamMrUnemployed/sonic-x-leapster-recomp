@@ -9,13 +9,13 @@ You need Windows 10/11, g++ (MinGW-w64, tested with 16.2) in PATH, and your own 
 powershell -ExecutionPolicy Bypass -File build.ps1 -Rom "Sonic X (USA).bin" -Bios bios.bin
 ```
 
-The result is `build\Sonic-X.exe`. The script checks both dumps against `launcher/Leapster.txt` first.
+The result is `build\Sonic-X-Launcher-v2.1-Windows-x64.zip`. The script checks both dumps against `launcher/Leapster.txt` first.
 
 What it does:
 
 1. `recomp/codegen` and `recomp/decoder` translate the ARCompact machine code of the cartridge and the system ROM to C++.
 2. That code is compiled with `recomp/runtime` (CPU state), `recomp/hw` (Leapster hardware) and `windows` (window, input, sound).
-3. `launcher` packs the result into one exe.
+3. `launcher` packs the result into one exe, which asks players for their own cartridge and system ROM dumps. `recomplauncher.json` goes next to it in the zip.
 
 `recomp/cfg` is a development tool that checks the code discovery against a trace. The build does not use it.
 
