@@ -9,8 +9,8 @@ using System.Diagnostics;
 using System.Security.Cryptography;
 using System.Collections.Generic;
 using System.Threading.Tasks;
-[assembly: AssemblyVersion("2.1.0.0")]
-[assembly: AssemblyFileVersion("2.1.0.0")]
+[assembly: AssemblyVersion("2.0.0.0")]
+[assembly: AssemblyFileVersion("2.0.0.0")]
 class Launcher:Form {
 #if DIDJ
  const string id="Didj", game="SonicTheHedgehog.exe", key="App.so", title="Sonic the Hedgehog";
@@ -21,7 +21,6 @@ class Launcher:Form {
  static string dir=Path.Combine(root,"Game");
  // Set by RecompLauncher: everything the game writes goes there and the launcher window only shows progress
  static readonly string managed=Environment.GetEnvironmentVariable("RECOMPLAUNCHER_DATA");
- const string bios="data/bios.bin";
  static Stream Resource(string name){return Assembly.GetExecutingAssembly().GetManifestResourceStream(name);}
  static string[] files=new StreamReader(Resource("list")).ReadToEnd().Split(new[]{'\r','\n'},StringSplitOptions.RemoveEmptyEntries);
  static string Hash(Stream input){using(input)using(var h=SHA256.Create())return BitConverter.ToString(h.ComputeHash(input)).Replace("-","").ToLowerInvariant();}
@@ -33,7 +32,7 @@ class Launcher:Form {
  string tmp=path+".new";item.ExtractToFile(tmp,true);
  if(File.Exists(path))File.Replace(tmp,path,null);else File.Move(tmp,path);
  }}}
- static void Install(string source,string system){
+ static void Install(string source){
  Directory.CreateDirectory(root);
  Directory.CreateDirectory(Path.GetDirectoryName(dir));string stage=Path.Combine(Path.GetDirectoryName(dir),Guid.NewGuid().ToString("N"));
  Directory.CreateDirectory(stage);
@@ -48,14 +47,14 @@ class Launcher:Form {
  int done=0;foreach(string line in files){if(report!=null && ++done%40==0)report(done*100/files.Length);
  string name=line.Substring(65), dest=Path.Combine(stage,name);
  Directory.CreateDirectory(Path.GetDirectoryName(dest));
- if(id=="Didj"||name!=key&&name!=bios){
+ if(id=="Didj"||name!=key){
  ZipArchiveEntry entry;
  if(!index.TryGetValue(prefix+name,out entry))throw new IOException("Missing "+name);
  if(entry.Length>134217728)throw new IOException("Unexpected size for "+name);
  entry.ExtractToFile(dest);
  }else{
- File.Copy(name==key?source:system,dest);}
- if(name=="data/nvram.bin"?new FileInfo(dest).Length!=512:Hash(File.OpenRead(dest))!=line.Substring(0,64))throw new IOException(name==bios?"This is not the supported Leapster system ROM (155-10072-a).":"Incompatible file: "+name+". Choose the supported USA release.");
+ File.Copy(source,dest);}
+ if(name=="data/nvram.bin"?new FileInfo(dest).Length!=512:Hash(File.OpenRead(dest))!=line.Substring(0,64))throw new IOException("Incompatible file: "+name+". Choose the supported USA release.");
  }}
  Runtime(stage);Seed(stage);
  Directory.CreateDirectory(Path.Combine(stage,"Saves"));
@@ -114,12 +113,12 @@ class Launcher:Form {
  readonly Image header=Image.FromStream(Resource("banner"));
  readonly Panel setup=new Panel(), home=new Panel();
  readonly CheckBox desktop=new CheckBox(),menu=new CheckBox();
- readonly TextBox fileBox=new TextBox(),systemBox=new TextBox(),destination=new TextBox();
+ readonly TextBox fileBox=new TextBox(),destination=new TextBox();
  readonly ProgressBar bar=new ProgressBar();
  readonly ToolTip hints=new ToolTip();
  Button install,play;
  bool busy,installed,finished;
- string input="",system="";
+ string input="";
  static string prefs {get{return Path.Combine(root,"display.txt");}}
  static readonly string[] factors={"3","4","6","8","16"};
  static readonly Size[] sizes=(didj?new[]{Size.Empty,new Size(640,480),new Size(800,600),new Size(960,720),new Size(1280,960),Size.Empty,new Size(1440,1080),new Size(1600,1200),new Size(1920,1440),new Size(2880,2160)}
@@ -207,20 +206,18 @@ class Launcher:Form {
  ActionButton(setup,action,668,y,146,36,click);
  }
  void Option(CheckBox box,string label,int x){
- box.Text=label;box.Cursor=Cursors.Hand;box.SetBounds(x,didj?144:195,134,36);
+ box.Text=label;box.Cursor=Cursors.Hand;box.SetBounds(x,144,134,36);
  box.TextAlign=ContentAlignment.MiddleLeft;setup.Controls.Add(box);
  }
  void State(){
  installed=Ready();
  setup.Visible=!installed;home.Visible=installed;
- ClientSize=new Size(840,installed?318:didj?425:476);
+ ClientSize=new Size(840,installed?318:425);
  AcceptButton=installed?play:install;
  destination.Text=string.IsNullOrEmpty(managed)&&dir.StartsWith(root+"\\")?"%LOCALAPPDATA%\\MrUnemployed\\"+id+"\\Game":dir;destination.Select(destination.Text.Length,0);destination.ScrollToCaret();
  hints.SetToolTip(destination,dir);
  fileBox.Text=input==""?(didj?"Choose your Didj game (.zip)":"Choose your Sonic X cartridge (.bin)"):Path.GetFileName(input);
  hints.SetToolTip(fileBox,input);
- systemBox.Text=system==""?"Choose your Leapster system ROM (.bin)":Path.GetFileName(system);
- hints.SetToolTip(systemBox,system);
  install.Text="Install";play.Text="Play";bar.Visible=false;
  }
  string Ask(string filter){
@@ -231,17 +228,7 @@ class Launcher:Form {
  string file=Ask(didj?"Didj game (*.zip)|*.zip":"Leapster cartridge (*.bin)|*.bin");
  if(file=="")return;
  input=file;
- if(!didj&&system=="")system=FindSystem(Path.GetDirectoryName(file));
  State();
- }
- void PickSystem(object sender,EventArgs e){
- string file=Ask("Leapster system ROM (*.bin)|*.bin");
- if(file!=""){system=file;State();}
- }
- static string FindSystem(string folder){
- string hash=files.First(l=>l.Substring(65)==bios).Substring(0,64);
- try{return new DirectoryInfo(folder).GetFiles("*.bin").Where(f=>f.Length==2097152&&Hash(f.OpenRead())==hash).Select(f=>f.FullName).FirstOrDefault()??"";}
- catch(IOException){return "";}catch(UnauthorizedAccessException){return "";}
  }
  void Browse(object sender,EventArgs e){
  using(var dialog=new FolderBrowserDialog{Description="Choose where to create the "+full+" folder",ShowNewFolderButton=true}){
@@ -292,12 +279,11 @@ class Launcher:Form {
  async Task Step(object sender,EventArgs args){
  if(busy)return;
  if(!installed&&input==""){Pick(sender,args);if(input=="")return;}
- if(!installed&&!didj&&system==""){PickSystem(sender,args);if(system=="")return;}
  busy=true;setup.Enabled=home.Enabled=false;
  try{
  if(!installed){
  install.Text="Installing…";bar.Value=0;bar.Visible=true;
- await Task.Run(()=>Install(input,system));if(string.IsNullOrEmpty(managed))SaveLocation();
+ await Task.Run(()=>Install(input));if(string.IsNullOrEmpty(managed))SaveLocation();
  foreach(bool desk in new[]{true,false}){
  if(!(desk?desktop:menu).Checked)continue;
  try{Shortcut(desk);}catch(Exception ex){MessageBox.Show("Installed successfully. Shortcut creation failed. "+ex.Message);}
@@ -322,20 +308,18 @@ class Launcher:Form {
  finally{busy=false;setup.Enabled=home.Enabled=true;State();}
  }
  Launcher(){
- Text=full+"  |  Version 2.1";Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
+ Text=full+"  |  Version 2.0";Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
  Font=new Font("Segoe UI",10);BackColor=paper;ForeColor=ink;AutoScaleMode=AutoScaleMode.None;
  StartPosition=FormStartPosition.CenterScreen;MaximizeBox=false;FormBorderStyle=FormBorderStyle.FixedSingle;DoubleBuffered=true;
  Controls.Add(new Banner{art=header,Bounds=new Rectangle(0,0,840,210)});
- int row=didj?0:51;
- setup.SetBounds(0,210,840,215+row);home.SetBounds(0,210,840,108);Controls.Add(setup);Controls.Add(home);
+ setup.SetBounds(0,210,840,215);home.SetBounds(0,210,840,108);Controls.Add(setup);Controls.Add(home);
  Row(23,"Game file",fileBox,"Choose file…",Pick);
- if(!didj)Row(74,"System ROM",systemBox,"Choose file…",PickSystem);
- Row(74+row,"Install folder",destination,"Browse…",Browse);
+ Row(74,"Install folder",destination,"Browse…",Browse);
  var label=new Label{Text="Shortcuts",TextAlign=ContentAlignment.MiddleLeft,Font=new Font("Segoe UI",10,FontStyle.Bold)};
- label.SetBounds(26,144+row,130,36);setup.Controls.Add(label);
+ label.SetBounds(26,144,130,36);setup.Controls.Add(label);
  Option(desktop,"Desktop",159);Option(menu,"Start menu",316);
- install=ActionButton(setup,"Install",586,135+row,228,54,Go,true);
- bar.SetBounds(26,199+row,788,7);setup.Controls.Add(bar);
+ install=ActionButton(setup,"Install",586,135,228,54,Go,true);
+ bar.SetBounds(26,199,788,7);setup.Controls.Add(bar);
  play=ActionButton(home,"Play",26,24,403,60,Go,true);
  var folder=ActionButton(home,"Open file location",447,24,193,60,(s,e)=>Process.Start("explorer.exe","\""+dir+"\""));
  hints.SetToolTip(folder,dir);
@@ -358,7 +342,7 @@ class Launcher:Form {
  using(var img=new Bitmap(window.Width,window.Height)){
  window.DrawToBitmap(img,new Rectangle(Point.Empty,img.Size));img.Save(id+"-setup.png");}
  if(!window.installed){
- window.input=args[0];if(!didj)window.system=FindSystem(Path.GetDirectoryName(args[0]));window.install.PerformClick();
+ window.input=args[0];window.install.PerformClick();
  while(window.busy)await Task.Delay(100);
  }
  if(!window.installed)Environment.Exit(3);
@@ -392,10 +376,10 @@ class Launcher:Form {
  if(!string.IsNullOrEmpty(managed)){root=managed;dir=Path.Combine(root,"Game");}
  else if(File.Exists(config))dir=File.ReadAllText(config);
  Func<string,string> option=n=>(args.LastOrDefault(a=>a.StartsWith(n+"="))??n+"=").Substring(n.Length+1);
- var window=new Launcher{input=option("--rom"),system=option("--bios")};
+ var window=new Launcher{input=option("--rom")};
  window.State();
  if(args.Contains("--play"))window.Shown+=async(s,e)=>{
- if(!window.installed&&window.input!=""&&window.system!="")await window.Step(s,e);
+ if(!window.installed&&window.input!="")await window.Step(s,e);
  if(window.installed)await window.Step(s,e);
  if(window.finished&&!string.IsNullOrEmpty(managed))window.Close();};
  Application.Run(window);
