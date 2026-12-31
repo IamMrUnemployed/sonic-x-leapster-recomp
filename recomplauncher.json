@@ -22,20 +22,6 @@
           "crc32": "a9d2cdbd"
         }
       ]
-    },
-    {
-      "id": "bios",
-      "label": "Your Leapster system ROM dump (.bin)",
-      "help": "Version 155-10072-a, 2 MB, from your own Leapster.",
-      "role": "other",
-      "formats": [
-        {
-          "type": "file",
-          "extensions": [
-            "bin"
-          ]
-        }
-      ]
     }
   ],
   "start": {
@@ -44,8 +30,7 @@
     ],
     "args": [
       "--play",
-      "--rom={input:game}",
-      "--bios={input:bios}"
+      "--rom={input:game}"
     ],
     "opens": "game"
   },

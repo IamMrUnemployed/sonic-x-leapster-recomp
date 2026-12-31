@@ -79,7 +79,7 @@ inline void showMode(HWND hwnd,const char* title,bool save=false){
     std::string original=title;
     auto pos=original.find(" |");
     std::string text=original.substr(0,pos);
-    text+=" | v2.1 | "+(currentFps<0?std::string("--"):std::to_string(currentFps))+" FPS";
+    text+=" | v2.0 | "+(currentFps<0?std::string("--"):std::to_string(currentFps))+" FPS";
     text+=" | F12: "+(quality<0?std::string("Off"):std::to_string(quality)+"x");
     text+=screenConfig.fill?(original.find("Sonic X")==0?" | F10: Sides":" | F10: Wide"):" | F10: Fit";
     text+=" | F11: Fullscreen";
